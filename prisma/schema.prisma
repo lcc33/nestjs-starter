@@ -1,0 +1,43 @@
+// To switch databases, change the provider below:
+//   "postgresql" | "mysql" | "sqlite" | "mongodb"
+// Then update your DATABASE_URL in .env accordingly
+
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+
+model User {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  name      String?
+  avatar    String?
+  password  String?  // nullable for OAuth-only users
+
+  provider  AuthProvider @default(LOCAL)
+  providerId String?     // Google's sub ID
+
+  role      Role     @default(USER)
+  isActive  Boolean  @default(true)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("users")
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+enum AuthProvider {
+  LOCAL
+  GOOGLE
+}
